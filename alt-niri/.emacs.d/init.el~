@@ -1,0 +1,173 @@
+;;; init.el ── Modern Emacs Configuration for Python, Bash & DevOps
+;;; Совместимость: Emacs 29+ (безопасные фоллбэки для 28+)
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 1. БАЗОВЫЙ UI И ПРОИЗВОДИТЕЛЬНОСТЬ
+;; ═══════════════════════════════════════════════════════════════════
+(setq inhibit-startup-screen t)
+(tool-bar-mode -1)
+(scroll-bar-mode -1)
+;;(menu-bar-mode -1)
+(global-display-line-numbers-mode 1)
+(column-number-mode 1)
+(setq-default indent-tabs-mode nil
+              tab-width 4
+              fill-column 80)
+(global-auto-revert-mode 1)
+(save-place-mode 1)
+(recentf-mode 1)
+(setq recentf-max-menu-items 25)
+
+;; Оптимизация сборки мусора
+(setq gc-cons-threshold 100000000)
+(when (fboundp 'native-compile-async)
+  (setq comp-deferred-compilation t))
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 2. МЕНЕДЖЕР ПАКЕТОВ И use-package
+;; ═══════════════════════════════════════════════════════════════════
+(require 'package)
+(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+(package-initialize)
+
+(unless (package-installed-p 'use-package)
+  (package-refresh-contents)
+  (package-install 'use-package))
+
+(setq use-package-always-ensure t
+      use-package-verbose t)
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 3. СОВРЕМЕННЫЙ СТЕК: НАВИГАЦИЯ, ПОДСКАЗКИ, ПОИСК
+;; ═══════════════════════════════════════════════════════════════════
+(use-package vertico
+  :init (vertico-mode))
+
+(use-package corfu
+  :init (global-corfu-mode)
+  :custom (corfu-cycle t) (corfu-auto t))
+
+(use-package consult
+  :bind (("C-s" . consult-line)
+         ("C-c C-j" . consult-buffer)
+         ("C-x b" . consult-buffer)))
+
+(use-package orderless
+  :custom (completion-styles '(orderless basic))
+          (completion-category-overrides '((file (styles basic partial-completion)))))
+
+(use-package marginalia
+  :init (marginalia-mode))
+
+(use-package which-key
+  :init (which-key-mode))
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 4. GIT И ORG-MODE
+;; ═══════════════════════════════════════════════════════════════════
+(use-package magit
+  :bind ("C-x g" . magit-status))
+
+(use-package org
+  :custom (org-startup-indented t)
+          (org-ellipsis " ▾")
+  :bind (("C-c l" . org-store-link)
+         ("C-c a" . org-agenda)))
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 5. TREE-SITTER (БЕЗОПАСНАЯ ЗАГРУЗКА)
+;; ═══════════════════════════════════════════════════════════════════
+(when (fboundp 'global-tree-sitter-mode)
+  (global-tree-sitter-mode)
+  (add-hook 'tree-sitter-after-on-hook #'tree-sitter-hl-mode))
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 6. АВТОФОРМАТИРОВАНИЕ (apheleia)
+;; ═══════════════════════════════════════════════════════════════════
+(use-package apheleia
+  :init (global-apheleia-mode)
+  :custom
+  (apheleia-remote-algorithm 'copy)
+  (apheleia-formatters
+   '((ruff       . ("ruff" "format" "-"))
+     (ruff-isort . ("ruff" "check" "--select=I" "--fix" "-"))
+     (shfmt      . ("shfmt" "-i" "2" "-ci" "-"))
+     (black      . ("black" "-")))))
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 7. LSP (EGLOT) + PYTHON + BASH
+;; ═══════════════════════════════════════════════════════════════════
+(use-package eglot
+  :ensure nil ; встроен в Emacs 29+
+  :config
+  ;; Привязка LSP-серверов
+  (add-to-list 'eglot-server-programs '(python-mode   . ("pyright-langserver" "--stdio")))
+  (add-to-list 'eglot-server-programs '(python-ts-mode . ("pyright-langserver" "--stdio")))
+  (add-to-list 'eglot-server-programs '(sh-mode        . ("bash-language-server" "start")))
+  (add-to-list 'eglot-server-programs '(bash-ts-mode   . ("bash-language-server" "start"))))
+
+(use-package pyvenv
+  :init (pyvenv-tracking-mode)
+  :custom (pyvenv-mode-line-indicator '("pyvenv" (:propertize venv "face" 'warning))))
+
+(use-package direnv
+  :if (executable-find "direnv")
+  :config (direnv-mode))
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 8. DEVOPS ФОРМАТЫ
+;; ═══════════════════════════════════════════════════════════════════
+(use-package yaml-mode
+  :mode "\\.ya?ml\\'"
+  :hook (yaml-mode . (lambda () (setq-local indent-tabs-mode nil tab-width 2))))
+
+(use-package terraform-mode
+  :mode "\\.tf\\'")
+
+(use-package dockerfile-mode
+  :mode "Dockerfile\\'")
+
+(use-package ansible
+  :mode "/roles/.*\\.ya?ml\\'")
+
+;; ═══════════════════════════════════════════════════════════════════
+;; 9. ТЕРМИНАЛ И УТИЛИТЫ
+;; ═══════════════════════════════════════════════════════════════════
+(use-package vterm
+  :if (or (boundp 'vterm-module) (file-exists-p (expand-file-name "vterm-module.so" user-emacs-directory)))
+  :custom (vterm-shell "bash")
+          (vterm-max-scrollback 10000)
+  :bind ("C-`" . vterm-toggle)
+  :config (require 'vterm-toggle))
+
+(use-package doom-themes
+  :config (load-theme 'doom-one t))
+
+;; Быстрые DevOps-команды
+(defun devops/ssh-completing-read ()
+  "SSH с автодополнением по ~/.ssh/config"
+  (interactive)
+  (let ((ssh-config (expand-file-name "~/.ssh/config")))
+    (when (file-exists-p ssh-config)
+      (let ((hosts (split-string
+                    (shell-command-to-string
+                     (format "awk '/^Host / && !/[*?]/ {for(i=2;i<=NF;i++) print $i}' %s" ssh-config))
+                    "\n" t)))
+        (when hosts (vterm (concat "ssh " (completing-read "SSH to: " hosts))))))))
+
+(defun devops/terraform-apply () (interactive) (vterm "terraform apply"))
+(defun devops/k9s () (interactive) (vterm "k9s"))
+
+;;; init.el ends here
+(custom-set-variables
+ ;; custom-set-variables was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ '(package-selected-packages nil))
+(custom-set-faces
+ ;; custom-set-faces was added by Custom.
+ ;; If you edit it by hand, you could mess it up, so be careful.
+ ;; Your init file should contain only one such instance.
+ ;; If there is more than one, they won't work right.
+ )

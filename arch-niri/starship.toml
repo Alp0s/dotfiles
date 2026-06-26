@@ -1,0 +1,78 @@
+format = """
+[](#504945)\
+$os\
+$username\
+[](fg:#504945 bg:#282828)\
+$directory\
+[](fg:#504945 bg:#282828)\
+$git_branch\
+$git_status\
+[](fg:#282828)\
+$fill\
+$cmd_duration\
+$line_break\
+$character"""
+
+palette = "gruvbox"
+
+[palettes.gruvbox]
+ orange = "#fe8019"
+ yellow = "#fabd2f"
+ green = "#98971a"
+ blue = "#458588"
+ purple = "#b16286"
+ aqua = "#689d6a"
+ gray = "#928374"
+ fg = "#ebdbb2"
+ bg = "#282828"
+ line = "#504945"
+
+[os]
+disabled = false
+style = "bg:#504945 fg:#ebdbb2"
+format = "[ $symbol]($style)"
+
+[os.symbols]
+Arch = " "
+
+[username]
+show_always = true
+style_user = "bg:#504945 fg:#ebdbb2"
+style_root = "bg:#504945 fg:#fb4934"
+format = "[ $user ]($style)"
+
+[directory]
+style = "bg:#282828 fg:#fe8019"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+style = "bg:#282828 fg:#fabd2f"
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+style = "bg:#282828 fg:#928374"
+format = "[$all_status$ahead_behind]($style)"
+conflicted = "🏳"
+up_to_date = ""
+untracked = "?"
+stashed = "📦"
+modified = "!"
+staged = "+"
+renamed = "»"
+deleted = "✘"
+
+[fill]
+style = "fg:#504945"
+
+[cmd_duration]
+min_time = 2000
+style = "fg:#928374"
+format = "⏱ $duration "
+
+[character]
+success_symbol = "[❯](fg:#fe8019)"
+error_symbol = "[❯](fg:#fb4934)"
+vimcmd_symbol = "[❮](fg:#fe8019)"

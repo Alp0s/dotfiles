@@ -1,0 +1,32 @@
+alias home='cd ~'
+alias back='cd $OLDPWD'
+alias l='ls -lah'
+alias ll='ls -lh'
+alias la='ls -A'
+alias ls='ls --color=auto'
+
+alias top='htop'                          # если установлен htop
+alias ps='ps auxf'
+alias psg='ps aux | grep'
+alias meminfo='free -m -l -t'
+alias cpu='lscpu'
+alias ss='ss -tulanp'
+#alias ports='netstat -tulanp'
+
+alias update='sudo apt update && sudo apt upgrade'
+alias install='sudo apt install'
+alias remove='sudo apt remove'
+alias clean='sudo apt autoremove && sudo apt clean'
+
+alias rm='rm -i'
+alias cp='cp -i'
+alias mv='mv -i'
+
+alias cl='clear'
+alias now='date "+%Y-%m-%d %H:%M:%S"'
+alias bc='bc -l'                     # калькулятор с плавающей точкой
+alias path='echo -e ${PATH//:/\\n}' # красиво вывести PATH
+
+alias bat='batcat'
+alias vpnu='adguardvpn-cli connect'
+alias vpnd='adguardvpn-cli disconnect'
